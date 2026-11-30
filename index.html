@@ -598,7 +598,7 @@
         showLoading(false);
     }
 
-    // 🏆 ฟังก์ชันสร้างใบเกียรติบัตร (จัดวางตำแหน่งสวยงาม ไม่ทับซ้อน)
+    // 🏆 ฟังก์ชันสร้างใบเกียรติบัตร (จัดวางตำแหน่งสวยงาม + ขอบดำคมชัดอ่านง่าย)
     async function generateCertificate() {
         const rawBib = document.getElementById('meBib').value;
         const meBib = rawBib.replace(/\s+/g, '').toUpperCase();
@@ -728,18 +728,29 @@
                 ctx.fillText(`Time ${timeStr}`, 630, 600);  
                 ctx.fillText(`Pace ${avgPaceStr}`, 1380, 600); 
 
-                // 4. ย้ายประเภทและระยะทาง ลงมาใต้คำว่า "CHIANG KHONG" พอดีไม่ทับตัวอักษร
+                // 4. วาดประเภทและระยะทางใต้คำว่า "CHIANG KHONG" (เยื้องขวาตรงกลาง + เส้นขอบดำคมชัด)
                 let catLabel = runnerCat.toUpperCase();
                 if (runnerCat === 'Solo') {
                     catLabel = (runnerGender === 'F') ? "SOLO-F" : "SOLO-M";
                 }
                 const catWithDist = `${catLabel} (${maxD.toFixed(1)} KM)`;
                 
+                ctx.save();
                 ctx.textAlign = "center";
                 ctx.font = "bold 82px Prompt, sans-serif";
-                ctx.fillText(catWithDist, 840, 1420);
-
-                ctx.textAlign = "left";
+                
+                // เงาฟุ้งสีดำด้านหลัง + เส้นขอบสีดำหนาปานกลาง ให้ลอยเด่นตัดกับผิวน้ำสีทอง
+                ctx.shadowColor = "rgba(0, 0, 0, 0.95)";
+                ctx.shadowBlur = 16;
+                ctx.lineWidth = 10;
+                ctx.strokeStyle = "#111111";
+                ctx.lineJoin = "round";
+                ctx.strokeText(catWithDist, 980, 1425);
+                
+                // เติมสีทองด้านในตัวอักษร
+                ctx.fillStyle = "#FFD700";
+                ctx.fillText(catWithDist, 980, 1425);
+                ctx.restore();
 
                 const dataURL = canvas.toDataURL("image/png");
                 const finalImg = new Image();
