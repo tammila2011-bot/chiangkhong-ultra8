@@ -1,3 +1,4 @@
+HTML
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -728,7 +729,7 @@
                 ctx.fillText(`Time ${timeStr}`, 630, 600);  
                 ctx.fillText(`Pace ${avgPaceStr}`, 1380, 600); 
 
-                // 4. วาดประเภทและระยะทางใต้คำว่า "CHIANG KHONG" (เยื้องขวาตรงกลาง + เส้นขอบดำคมชัด)
+                // 4. วาดประเภทและระยะทางใต้คำว่า "CHIANG KHONG" (กึ่งกลางเป๊ะ X=1080 + เส้นขอบดำคมชัด)
                 let catLabel = runnerCat.toUpperCase();
                 if (runnerCat === 'Solo') {
                     catLabel = (runnerGender === 'F') ? "SOLO-F" : "SOLO-M";
@@ -739,17 +740,15 @@
                 ctx.textAlign = "center";
                 ctx.font = "bold 82px Prompt, sans-serif";
                 
-                // เงาฟุ้งสีดำด้านหลัง + เส้นขอบสีดำหนาปานกลาง ให้ลอยเด่นตัดกับผิวน้ำสีทอง
                 ctx.shadowColor = "rgba(0, 0, 0, 0.95)";
                 ctx.shadowBlur = 16;
                 ctx.lineWidth = 10;
                 ctx.strokeStyle = "#111111";
                 ctx.lineJoin = "round";
-                ctx.strokeText(catWithDist, 980, 1425);
+                ctx.strokeText(catWithDist, 1080, 1425);
                 
-                // เติมสีทองด้านในตัวอักษร
                 ctx.fillStyle = "#FFD700";
-                ctx.fillText(catWithDist, 980, 1425);
+                ctx.fillText(catWithDist, 1080, 1425);
                 ctx.restore();
 
                 const dataURL = canvas.toDataURL("image/png");
