@@ -470,13 +470,11 @@
                 
                 document.getElementById('certArea').style.display = 'block';
 
-                // 👥 หากเป็นประเภททีม (ไม่ใช่ Solo) ให้แสดงช่องกรอกชื่อนักวิ่งรายคน
                 if (runnerCat.toLowerCase() !== 'solo') {
                     document.getElementById('teamMemberBox').style.display = 'block';
                     document.getElementById('teamMemberName').value = '';
                 }
 
-                // ⏱️ 1. คำนวณเวลารวม (Total Time) โดยอ้างอิงเวลาปล่อยตัว 16:00 น. (GUN_START_MS)
                 hist.sort((a,b) => parseFloat(b[5]) - parseFloat(a[5]));
                 const lastRow = hist[0];
 
@@ -496,7 +494,6 @@
                     totalTimeDisplay = `${String(totalHours).padStart(2, '0')}:${String(totalMins).padStart(2, '0')}:${String(totalSecs).padStart(2, '0')}`;
                 }
 
-                // 🏆 2. คำนวณอันดับ Live Ranking
                 const summary = {};
                 allData.filter(r => r[1] === 'REG' && r[2] !== 'BIB').forEach(reg => {
                     const b = String(reg[2]).replace(/\s+/g, '').toUpperCase();
@@ -601,7 +598,7 @@
         showLoading(false);
     }
 
-    // 🏆 ฟังก์ชันสร้างใบเกียรติบัตร (รองรับทั้ง Solo และชื่อรายคนในทีม)
+    // 🏆 ฟังก์ชันสร้างใบเกียรติบัตร (จัดวางตำแหน่งสวยงาม ไม่ทับซ้อน)
     async function generateCertificate() {
         const rawBib = document.getElementById('meBib').value;
         const meBib = rawBib.replace(/\s+/g, '').toUpperCase();
@@ -626,7 +623,6 @@
             const runnerCat = info[8] || "Solo";
             const runnerGender = (info[9] || info[7] || "M").toUpperCase();
 
-            // 👥 ตรวจสอบว่ามีการกรอกชื่อรายคนสำหรับประเภททีมหรือไม่
             const customMemberInput = document.getElementById('teamMemberName');
             const customMemberName = customMemberInput ? customMemberInput.value.trim() : "";
 
@@ -713,30 +709,38 @@
 
                 ctx.fillStyle = "#FFD700";
                 ctx.textAlign = "left";
-                ctx.font = "bold 90px Prompt, sans-serif";
 
-                // วาดเลข BIB
-                ctx.fillText(meBib, 160, 440);          
+                // 1. วาดเลข BIB (ขยับระยะห่างให้พอดีกับเลข 5 หลัก)
+                ctx.font = "bold 85px Prompt, sans-serif";
+                ctx.fillText(meBib, 140, 440);          
 
-                // วาดชื่อนักวิ่ง (ปรับฟอนต์กระชับอัตโนมัติถ้ามีชื่อรายคน + ชื่อทีมยาวๆ)
+                // 2. วาดชื่อนักวิ่ง + ชื่อทีม (พื้นที่กว้างขึ้น ขยายฟอนต์ให้ใหญ่สมเกียรติ)
                 if (isTeamWithMemberName || displayCertName.length > 26) {
-                    ctx.font = "bold 68px Prompt, sans-serif";
+                    ctx.font = "bold 78px Prompt, sans-serif";
+                } else {
+                    ctx.font = "bold 90px Prompt, sans-serif";
                 }
-                ctx.fillText(displayCertName, 420, 440);     
+                ctx.fillText(displayCertName, 450, 440);     
                 
-                // คืนขนาดฟอนต์ปกติสำหรับส่วนที่เหลือ
-                ctx.font = "bold 90px Prompt, sans-serif";
+                // 3. วาด Rank, Time, Pace แถวที่สอง
+                ctx.font = "bold 85px Prompt, sans-serif";
+                ctx.fillText(rankStr, 140, 600);        
+                ctx.fillText(`Time ${timeStr}`, 630, 600);  
+                ctx.fillText(`Pace ${avgPaceStr}`, 1380, 600); 
 
+                // 4. ย้ายประเภทและระยะทาง มาวางใต้คำว่า "CHIANG KHONG" (จัดกึ่งกลางใต้โลโก้)
                 let catLabel = runnerCat.toUpperCase();
                 if (runnerCat === 'Solo') {
                     catLabel = (runnerGender === 'F') ? "SOLO-F" : "SOLO-M";
                 }
                 const catWithDist = `${catLabel} (${maxD.toFixed(1)} KM)`;
-                ctx.fillText(catWithDist, 1550, 440);
+                
+                ctx.textAlign = "center";
+                ctx.font = "bold 82px Prompt, sans-serif";
+                ctx.fillText(catWithDist, 760, 1290);
 
-                ctx.fillText(rankStr, 160, 600);        
-                ctx.fillText(`Time ${timeStr}`, 650, 600);  
-                ctx.fillText(`Pace ${avgPaceStr}`, 1400, 600); 
+                // คืนค่า textAlign เป็น left ตามมาตรฐาน
+                ctx.textAlign = "left";
 
                 const dataURL = canvas.toDataURL("image/png");
                 const finalImg = new Image();
