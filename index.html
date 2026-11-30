@@ -125,6 +125,14 @@
                     <hr class="border-secondary my-4">
                     <h4 class="text-white fw-bold mb-1">🏆 CERTIFICATE OF ACHIEVEMENT</h4>
                     <p class="text-warning small mb-3">ใบประกาศเกียรติยศแสดงระยะทางที่คุณพิชิตได้</p>
+                    
+                    <!-- 👥 ช่องกรอกชื่อรายคนสำหรับนักวิ่งประเภททีม (Couple / Team3 / Team10) -->
+                    <div id="teamMemberBox" style="display:none;" class="mb-3 text-start bg-dark p-3 rounded-4 border border-warning">
+                        <label class="small text-warning fw-bold mb-1">✍️ ระบุชื่อ-นามสกุลจริงของคุณ (สำหรับพิมพ์ลงใบประกาศ):</label>
+                        <input type="text" id="teamMemberName" class="form-control bg-black text-white border-secondary" placeholder="เช่น นายสมชาย ใจดี (เว้นว่างได้หากใช้ชื่อทีม)">
+                        <small class="text-white-50" style="font-size: 0.72rem;">* สมาชิกแต่ละคนในทีมสามารถพิมพ์ชื่อตัวเองแล้วกดรับใบประกาศแยกกันได้ครับ</small>
+                    </div>
+
                     <button onclick="generateCertificate()" class="btn btn-warning w-100 fw-bold py-3 shadow-sm" style="border-radius: 15px;">
                         🏅 รับใบเกียรติบัตรออนไลน์
                     </button>
@@ -232,7 +240,6 @@
     function showRunnerHistoryScan(bib) {
         const hist = allData.filter(r => String(r[2]).replace(/\s+/g, '').toUpperCase() === bib && r[1] === 'RUN');
         let html = '<div class="card bg-black p-3 border-secondary small mt-2"><h6 class="text-warning small fw-bold mb-2">ประวัติจุดสแกนล่าสุด</h6>';
-        // แสดงสถานะผ่านอัตโนมัติ Start และ CP1 เสมอ
         html += `<div class="d-flex justify-content-between border-bottom border-secondary py-1 text-white-50"><span>🚩 จุดปล่อยตัว (16:00 น.)</span><span class="badge bg-secondary">อัตโนมัติ</span></div>`;
         html += `<div class="d-flex justify-content-between border-bottom border-secondary py-1 text-white-50"><span>📍 CP-1 หน้าบิ๊กซี (กม.7)</span><span class="badge bg-secondary">ผ่านอัตโนมัติ</span></div>`;
         
@@ -250,7 +257,6 @@
 
     async function unlockCPButtons() {
         const hist = allData.filter(r => String(r[2]).replace(/\s+/g, '').toUpperCase() === currentRunner.bib && r[1] === 'RUN');
-        // 🎯 ตั้งค่าระยะทางเริ่มต้นขั้นต่ำเป็น 7 กม. (ผ่าน Start + CP1 อัตโนมัติทุกคน)
         const maxD = hist.reduce((max, r) => Math.max(max, parseFloat(r[5]) || 0), 7);
         
         document.getElementById('scanStep2').style.display = 'none';
@@ -319,7 +325,6 @@
     async function checkPoint(cpCode, dist) {
         showLoading(true);
         const now = new Date();
-        // คำนวณเวลาเทียบกับ Gun Start (16:00 น.)
         const diffMs = now.getTime() - GUN_START_MS; 
         let ps = "0:00";
 
@@ -376,22 +381,20 @@
         const f = document.getElementById('rankFilter').value;
         const summary = {};
         
-        // เริ่มต้นให้นักวิ่งที่ลงทะเบียน (`REG`) ทุกคนมีระยะฐานเริ่มต้นที่ 7 กม. (ผ่าน Start + CP1 อัตโนมัติ)
         allData.filter(r => r[1] === 'REG' && r[2] !== 'BIB').forEach(reg => {
             const bib = String(reg[2]).replace(/\s+/g, '').toUpperCase();
             const cat = reg[8] || "Solo";    
             const gender = (reg[9] || reg[7] || "M").toUpperCase(); 
             
             const userHist = allData.filter(h => String(h[2]).replace(/\s+/g, '').toUpperCase() === bib && h[1] === 'RUN');
-            let maxDist = 7; // ผ่าน CP1 (7 กม.) อัตโนมัติ
-            let timeDiff = 0; // หากยังไม่ถึง CP2 เวลารวมเริ่มต้นจะเป็น 0
+            let maxDist = 7;
+            let timeDiff = 0;
 
             if (userHist.length > 0) {
                 userHist.sort((a,b) => parseFloat(b[5]) - parseFloat(a[5]));
                 const lastRow = userHist[0];
                 const d = parseFloat(lastRow[5]) || 0;
                 if (d > maxDist) maxDist = d;
-                // คำนวณเวลารวมจาก Gun Start (16:00 น.) ถึงจุดสแกนล่าสุด
                 timeDiff = Math.max(0, new Date(lastRow[0]).getTime() - GUN_START_MS);
             }
 
@@ -454,11 +457,11 @@
             const info = allData.find(r => String(r[2]).replace(/\s+/g, '').toUpperCase() === bib && r[1] === 'REG');
             document.getElementById('certArea').style.display = 'none';
             document.getElementById('certWrapper').style.display = 'none';
+            document.getElementById('teamMemberBox').style.display = 'none';
             
             if(!info) { 
                 document.getElementById('meContent').innerHTML = '<p class="text-center text-white-50">ไม่พบข้อมูล BIB นี้</p>'; 
             } else {
-                // 🎯 ระยะทางเริ่มต้น 7.0 กม. (ผ่าน Start + CP1 อัตโนมัติ)
                 const maxD = hist.reduce((max, h) => Math.max(max, parseFloat(h[5]) || 0), 7);
                 
                 const runnerCat = info[8] || "Solo";
@@ -466,6 +469,12 @@
                 currentRunner = { bib: bib, name: info[3], cat: runnerCat, gender: runnerGender };
                 
                 document.getElementById('certArea').style.display = 'block';
+
+                // 👥 หากเป็นประเภททีม (ไม่ใช่ Solo) ให้แสดงช่องกรอกชื่อนักวิ่งรายคน
+                if (runnerCat.toLowerCase() !== 'solo') {
+                    document.getElementById('teamMemberBox').style.display = 'block';
+                    document.getElementById('teamMemberName').value = '';
+                }
 
                 // ⏱️ 1. คำนวณเวลารวม (Total Time) โดยอ้างอิงเวลาปล่อยตัว 16:00 น. (GUN_START_MS)
                 hist.sort((a,b) => parseFloat(b[5]) - parseFloat(a[5]));
@@ -487,7 +496,7 @@
                     totalTimeDisplay = `${String(totalHours).padStart(2, '0')}:${String(totalMins).padStart(2, '0')}:${String(totalSecs).padStart(2, '0')}`;
                 }
 
-                // 🏆 2. คำนวณอันดับ Live Ranking (รวมทุกคนที่ลงทะเบียน)
+                // 🏆 2. คำนวณอันดับ Live Ranking
                 const summary = {};
                 allData.filter(r => r[1] === 'REG' && r[2] !== 'BIB').forEach(reg => {
                     const b = String(reg[2]).replace(/\s+/g, '').toUpperCase();
@@ -548,7 +557,6 @@
                     </div>
                 </div>`;
                 
-                // แสดงประวัติจุดที่สแกนจริง (CP2 ขึ้นไป)
                 hist.sort((a,b) => b[5] - a[5]).forEach(h => {
                     if (h[7] !== 'Start' && h[7] !== 'CP1') {
                         const thTime = new Date(h[0]).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit' });
@@ -565,7 +573,6 @@
                     }
                 });
 
-                // แสดงการ์ดสถานะผ่าน CP1 และ Start อัตโนมัติเป็นฐานด้านล่าง
                 html += `<div class="history-card shadow" style="opacity: 0.75;">
                             <div class="d-flex justify-content-between">
                                 <b>📍 ${cpNames['CP1']}</b>
@@ -594,7 +601,7 @@
         showLoading(false);
     }
 
-    // 🏆 ฟังก์ชันสร้างใบเกียรติบัตร (ยึด Gun Start 16:00 น. + ผ่าน CP1 อัตโนมัติ)
+    // 🏆 ฟังก์ชันสร้างใบเกียรติบัตร (รองรับทั้ง Solo และชื่อรายคนในทีม)
     async function generateCertificate() {
         const rawBib = document.getElementById('meBib').value;
         const meBib = rawBib.replace(/\s+/g, '').toUpperCase();
@@ -615,12 +622,24 @@
                 return;
             }
 
-            const fullName = (info[4] && info[4] !== '-') ? info[4] : info[3];
-            const runnerName = fullName || "นักวิ่ง";
+            const baseTeamOrFullName = (info[4] && info[4] !== '-') ? info[4] : info[3];
             const runnerCat = info[8] || "Solo";
             const runnerGender = (info[9] || info[7] || "M").toUpperCase();
 
-            // ระยะทางเริ่มต้น 7.0 กม.
+            // 👥 ตรวจสอบว่ามีการกรอกชื่อรายคนสำหรับประเภททีมหรือไม่
+            const customMemberInput = document.getElementById('teamMemberName');
+            const customMemberName = customMemberInput ? customMemberInput.value.trim() : "";
+
+            let displayCertName = baseTeamOrFullName || "นักวิ่ง";
+            let speakRunnerName = displayCertName;
+            let isTeamWithMemberName = false;
+
+            if (runnerCat.toLowerCase() !== 'solo' && customMemberName !== "") {
+                displayCertName = `${customMemberName} (${baseTeamOrFullName})`;
+                speakRunnerName = customMemberName;
+                isTeamWithMemberName = true;
+            }
+
             const maxD = hist.reduce((max, h) => Math.max(max, parseFloat(h[5]) || 0), 7);
 
             hist.sort((a,b) => parseFloat(b[5]) - parseFloat(a[5]));
@@ -696,9 +715,18 @@
                 ctx.textAlign = "left";
                 ctx.font = "bold 90px Prompt, sans-serif";
 
+                // วาดเลข BIB
                 ctx.fillText(meBib, 160, 440);          
-                ctx.fillText(runnerName, 420, 440);     
+
+                // วาดชื่อนักวิ่ง (ปรับฟอนต์กระชับอัตโนมัติถ้ามีชื่อรายคน + ชื่อทีมยาวๆ)
+                if (isTeamWithMemberName || displayCertName.length > 26) {
+                    ctx.font = "bold 68px Prompt, sans-serif";
+                }
+                ctx.fillText(displayCertName, 420, 440);     
                 
+                // คืนขนาดฟอนต์ปกติสำหรับส่วนที่เหลือ
+                ctx.font = "bold 90px Prompt, sans-serif";
+
                 let catLabel = runnerCat.toUpperCase();
                 if (runnerCat === 'Solo') {
                     catLabel = (runnerGender === 'F') ? "SOLO-F" : "SOLO-M";
@@ -734,9 +762,9 @@
 
                 let speakMsg = "";
                 if (maxD >= 104) {
-                    speakMsg = `ยินดีกับความสำเร็จ ChiangKhong Ultra Marathon ของคุณ${runnerName} คุณวิ่งได้ 104 กิโลเมตร เวลา ${totalHours} ชั่วโมง ${totalMins} นาที ${totalSecs} วินาที ได้ลำดับที่ ${rankNum} คุณ${runnerName} คุณเก่งมากค่ะ`;
+                    speakMsg = `ยินดีกับความสำเร็จ ChiangKhong Ultra Marathon ของคุณ${speakRunnerName} คุณวิ่งได้ 104 กิโลเมตร เวลา ${totalHours} ชั่วโมง ${totalMins} นาที ${totalSecs} วินาที ได้ลำดับที่ ${rankNum} คุณ${speakRunnerName} คุณเก่งมากค่ะ`;
                 } else {
-                    speakMsg = `ขอแสดงความยินดีกับความทุ่มเทใน ChiangKhong Ultra Marathon ของคุณ${runnerName} คุณวิ่งได้ระยะทาง ${maxD.toFixed(0)} กิโลเมตร เวลา ${totalHours} ชั่วโมง ${totalMins} นาที ได้ลำดับที่ ${rankNum} คุณ${runnerName} คุณเก่งมากค่ะ`;
+                    speakMsg = `ขอแสดงความยินดีกับความทุ่มเทใน ChiangKhong Ultra Marathon ของคุณ${speakRunnerName} คุณวิ่งได้ระยะทาง ${maxD.toFixed(0)} กิโลเมตร เวลา ${totalHours} ชั่วโมง ${totalMins} นาที ได้ลำดับที่ ${rankNum} คุณ${speakRunnerName} คุณเก่งมากค่ะ`;
                 }
                 
                 setTimeout(() => {
