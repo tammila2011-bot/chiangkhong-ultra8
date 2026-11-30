@@ -710,11 +710,11 @@
                 ctx.fillStyle = "#FFD700";
                 ctx.textAlign = "left";
 
-                // 1. วาดเลข BIB (ขยับระยะห่างให้พอดีกับเลข 5 หลัก)
+                // 1. วาดเลข BIB
                 ctx.font = "bold 85px Prompt, sans-serif";
                 ctx.fillText(meBib, 140, 440);          
 
-                // 2. วาดชื่อนักวิ่ง + ชื่อทีม (พื้นที่กว้างขึ้น ขยายฟอนต์ให้ใหญ่สมเกียรติ)
+                // 2. วาดชื่อนักวิ่ง + ชื่อทีม
                 if (isTeamWithMemberName || displayCertName.length > 26) {
                     ctx.font = "bold 78px Prompt, sans-serif";
                 } else {
@@ -728,7 +728,7 @@
                 ctx.fillText(`Time ${timeStr}`, 630, 600);  
                 ctx.fillText(`Pace ${avgPaceStr}`, 1380, 600); 
 
-                // 4. ย้ายประเภทและระยะทาง มาวางใต้คำว่า "CHIANG KHONG" (จัดกึ่งกลางใต้โลโก้)
+                // 4. ย้ายประเภทและระยะทาง ลงมาใต้คำว่า "CHIANG KHONG" พอดีไม่ทับตัวอักษร
                 let catLabel = runnerCat.toUpperCase();
                 if (runnerCat === 'Solo') {
                     catLabel = (runnerGender === 'F') ? "SOLO-F" : "SOLO-M";
@@ -737,9 +737,8 @@
                 
                 ctx.textAlign = "center";
                 ctx.font = "bold 82px Prompt, sans-serif";
-                ctx.fillText(catWithDist, 760, 1290);
+                ctx.fillText(catWithDist, 840, 1420);
 
-                // คืนค่า textAlign เป็น left ตามมาตรฐาน
                 ctx.textAlign = "left";
 
                 const dataURL = canvas.toDataURL("image/png");
